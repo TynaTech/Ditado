@@ -1,0 +1,10 @@
+.DS_Store
+xcuserdata/
+/Vendor/
+/Ditado.xcodeproj/
+/Info.plist
+/.build*/
+/.claude/worktrees/
+.env*
+.login
+/dist/

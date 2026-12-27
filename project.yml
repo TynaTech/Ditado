@@ -1,0 +1,84 @@
+name: Ditado
+options:
+  bundleIdPrefix: tech.tyna
+  deploymentTarget:
+    macOS: "15.7"
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: 6HHZL6SGN9
+    CODE_SIGN_STYLE: Automatic
+    ARCHS: arm64
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    # Only published builds fill in this address. Without it the app never updates itself.
+    UPDATE_FEED_URL: ""
+targets:
+  Ditado:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - path: Vendor/ggml-silero-v6.2.0.bin
+        buildPhase: resources
+    dependencies:
+      - framework: Vendor/whisper.xcframework
+        embed: true
+      - package: Sparkle
+    info:
+      path: Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleDisplayName: Ditado
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSHumanReadableCopyright: © 2026 Tyna Tech LLC. GNU General Public License v3.
+        # In Portuguese in Sources/Resources; the rest of the interface is in Strings.swift.
+        NSMicrophoneUsageDescription: Ditado records your voice to transcribe it on this Mac.
+        SUFeedURL: $(UPDATE_FEED_URL)
+        # The public half of the key that signs the updates.
+        SUPublicEDKey: "KKe+Lb99IiF2TYD0C4AlwFV859LowtcgJEI4ffE4zOA="
+        SUEnableAutomaticChecks: true
+        SUAutomaticallyUpdate: true
+        SUScheduledCheckInterval: 86400
+    entitlements:
+      path: Ditado.entitlements
+      properties:
+        com.apple.security.device.audio-input: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.tyna.ditado
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+  # Compiles the sources itself instead of running inside the app, so tests never ask for permissions.
+  DitadoTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests
+      - path: Sources
+        excludes: [App/DitadoApp.swift]
+      - path: Vendor/ggml-silero-v6.2.0.bin
+        buildPhase: resources
+    dependencies:
+      - framework: Vendor/whisper.xcframework
+        embed: true
+      - package: Sparkle
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.tyna.ditado.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Ditado:
+    build:
+      targets:
+        Ditado: all
+        DitadoTests: [test]
+    test:
+      targets: [DitadoTests]
